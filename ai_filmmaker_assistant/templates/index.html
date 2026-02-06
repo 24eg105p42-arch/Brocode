@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Filmmaking Assistant</title>
+
+<style>
+:root {
+    --primary-gold: #d4af37;
+    --bg-dark: #121212;
+    --card-bg: #1e1e1e;
+    --text-light: #e0e0e0;
+}
+
+/* Video Background */
+.video-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+
+.video-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: -1;
+}
+
+body {
+    margin: 0;
+    font-family: Segoe UI, sans-serif;
+    color: var(--text-light);
+}
+
+header {
+    text-align: center;
+    padding: 2rem;
+    border-bottom: 2px solid var(--primary-gold);
+}
+
+.container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 1rem;
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+label {
+    color: var(--primary-gold);
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+textarea, input, select {
+    padding: 0.8rem;
+    background: #2d2d2d;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 4px;
+}
+
+button {
+    width: 100%;
+    padding: 1rem;
+    background: var(--primary-gold);
+    color: black;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+}
+
+.tabs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.tab-link {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+}
+
+.tab-link.active {
+    background: var(--card-bg);
+    border-top: 2px solid var(--primary-gold);
+}
+
+pre {
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    padding: 2rem;
+    color: #777;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("ideaForm");
+    const output = document.getElementById("output");
+    const tabs = document.querySelectorAll(".tab-link");
+
+    let generatedData = {};
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        output.innerHTML = "Generating full story… ⏳";
+
+        const data = {
+            story_idea: document.getElementById("story").value,
+            genre: document.getElementById("genre").value,
+            tone: document.getElementById("tone").value,
+            duration: document.getElementById("duration").value
+        };
+
+        const res = await fetch("/generate", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        generatedData = result.data;
+        showTab("screenplay");
+    });
+
+    tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            tabs.forEach(t => t.classList.remove("active"));
+            tab.classList.add("active");
+
+            const key = tab.dataset.key;
+            showTab(key);
+        });
+    });
+
+    function showTab(key) {
+        output.innerHTML = `<pre>${generatedData[key]}</pre>`;
+    }
+});
+</script>
+</head>
+
+<body>
+
+<video class="video-bg" autoplay muted loop playsinline>
+    <source src="project.mp4" type="video/mp4">
+</video>
+<div class="video-overlay"></div>
+
+<header>
+    <h1>AI-Powered Filmmaking Assistant</h1>
+    <p>Full Story & Screenplay Generator</p>
+</header>
+
+<main class="container">
+
+<div class="card">
+<form id="ideaForm">
+    <div class="form-group">
+        <label>Story Concept</label>
+        <textarea id="story" required></textarea>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Genre</label>
+            <select id="genre">
+                <option>Drama</option>
+                <option>Sci-Fi</option>
+                <option>Thriller</option>
+                <option>Comedy</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Tone</label>
+            <input id="tone" placeholder="Dark, Hopeful, Emotional">
+        </div>
+
+        <div class="form-group">
+            <label>Duration (min)</label>
+            <input type="number" id="duration">
+        </div>
+    </div>
+
+    <button>Generate Full Story</button>
+</form>
+</div>
+
+<div class="tabs">
+    <button class="tab-link active" data-key="screenplay">Screenplay</button>
+    <button class="tab-link" data-key="characters">Characters</button>
+    <button class="tab-link" data-key="production">Production Plan</button>
+    <button class="tab-link" data-key="sound">Sound Design</button>
+</div>
+
+<div class="card" id="output">
+    Generated content will appear here…
+</div>
+
+</main>
+
+<footer>
+    © 2026 AI Filmmaking Assistant
+</footer>
+
+</body>
+</html>
